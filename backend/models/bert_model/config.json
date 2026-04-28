@@ -1,0 +1,17 @@
+{
+  "model_type": "bert",
+  "architectures": ["BertForSequenceClassification"],
+  "num_labels": 4,
+  "label_map": {
+    "0": "Education",
+    "1": "Health",
+    "2": "Economy",
+    "3": "Technology"
+  },
+  "max_position_embeddings": 512,
+  "hidden_size": 768,
+  "num_attention_heads": 12,
+  "num_hidden_layers": 12,
+  "vocab_size": 30522,
+  "note": "This is a configuration placeholder. Replace with a fine-tuned BERT model for production use."
+}
