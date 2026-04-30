@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Send, Loader2, AlertCircle, FileText } from "lucide-react";
 
 /**
- * Policy Analyzer — text input and submit form.
+ * Policy Analyzer - text input and submit form.
  */
 export default function PolicyAnalyzer({ onAnalyze, isLoading }) {
   const [text, setText] = useState("");

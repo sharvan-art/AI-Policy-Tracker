@@ -77,6 +77,15 @@ COMMON_ENGLISH_WORDS = {
     "point", "home", "water", "room", "area", "money", "story",
     "word", "family", "head", "body", "side", "end", "member",
     "line", "car", "night", "real", "name", "food", "book",
+    "increased", "decreased", "expanded", "reduced", "scholarship",
+    "scholarships", "students", "families", "income", "low-income",
+    "grants", "aid", "benefits", "coverage", "fees", "tuition",
+    "updated", "limited", "enhanced", "improved", "closed",
+    "organization", "institution", "office", "workplace", "employee",
+    "employees", "employer", "attendance", "leave", "remote", "hybrid",
+    "platform", "customer", "customers", "refund", "content", "media",
+    "company", "companies", "business", "businesses", "bank", "banks",
+    "management", "board", "staff", "work", "working", "sick",
 }
 
 # Policy-specific vocabulary (words that indicate policy-related content)
@@ -108,7 +117,90 @@ POLICY_VOCABULARY = {
     "sector", "industry", "market", "economy", "inflation", "gdp",
     "school", "university", "hospital", "vaccine", "patient", "doctor",
     "medical", "pharmaceutical", "clinical", "diagnosis", "treatment",
+    "schools", "students", "teachers", "scholarship", "scholarships",
+    "tuition", "fees", "grant", "grants", "financial", "aid",
+    "low-income", "income", "families", "family", "benefit", "benefits",
+    "assistance", "allowance", "stipend", "coverage", "access",
+    "affordability", "eligibility", "support", "program", "scheme",
+    "increase", "increased", "expand", "expanded", "reduce", "reduced",
+    "provide", "provided", "free", "mandatory", "minimum", "maximum",
+    "update", "updated", "improve", "improved", "enhance", "enhanced",
+    "limit", "limited", "close", "closed",
+    "company", "companies", "organization", "organizations", "institution",
+    "institutions", "office", "workplace", "employee", "employees",
+    "employer", "attendance", "leave", "remote", "hybrid", "work",
+    "working", "platform", "content", "moderation", "refund", "customer",
+    "customers", "bank", "banks", "branch", "branches", "management",
+    "board", "staff", "safety", "security", "access", "admission",
 }
+
+ISSUER_TERMS = {
+    "government", "department", "ministry", "agency", "authority", "council",
+    "commission", "parliament", "congress", "senate", "state", "federal",
+    "national", "municipal", "public", "official", "administration",
+    "company", "companies", "organization", "organizations", "institution",
+    "institutions", "school", "schools", "college", "colleges",
+    "university", "universities", "hospital", "hospitals", "platform",
+    "platforms", "bank", "banks", "office", "workplace", "employer",
+    "management", "board", "business", "businesses",
+}
+
+POLICY_NOUN_TERMS = {
+    "policy", "policies", "rule", "rules", "guideline", "guidelines",
+    "framework", "procedure", "procedures", "protocol", "protocols",
+    "standard", "standards", "plan", "program", "scheme", "code",
+}
+
+POLICY_ACTION_TERMS = {
+    "increase", "increased", "decrease", "decreased", "expand", "expanded",
+    "reduce", "reduced", "provide", "provided", "fund", "funded", "support",
+    "mandate", "mandated", "require", "required", "allow", "allowed",
+    "ban", "banned", "cover", "covered", "subsidize", "subsidized",
+    "approve", "approved", "launch", "launched", "introduce", "introduced",
+    "implement", "implemented", "amend", "amended", "repeal", "repealed",
+    "update", "updated", "improve", "improved", "enhance", "enhanced",
+    "limit", "limited", "close", "closed",
+    "change", "changed", "revise", "revised", "set", "create", "created",
+    "remove", "removed", "restrict", "restricted", "permit", "permitted",
+    "extend", "extended", "increase", "increased", "decrease", "decreased",
+}
+
+DOMAIN_POLICY_TERMS = {
+    "education", "school", "schools", "student", "students", "teacher",
+    "teachers", "scholarship", "scholarships", "tuition", "fees", "health",
+    "healthcare", "hospital", "patient", "insurance", "medicine", "vaccine",
+    "economy", "economic", "tax", "budget", "inflation", "market", "income",
+    "employment", "wage", "technology", "digital", "data", "privacy", "ai",
+    "cyber", "climate", "pollution", "energy", "housing", "transportation",
+    "families", "family", "children", "workers", "farmers", "businesses",
+    "benefits", "grant", "grants", "aid", "assistance", "subsidy",
+    "company", "companies", "office", "workplace", "employee", "employees",
+    "attendance", "leave", "remote", "hybrid", "salary", "wages",
+    "platform", "content", "moderation", "refund", "customer", "customers",
+    "bank", "banks", "admission", "exam", "exams", "movie", "movies",
+    "industry", "safety", "security", "access", "staff", "working",
+}
+
+POLICY_PHRASES = (
+    "low-income",
+    "financial aid",
+    "public schools",
+    "health coverage",
+    "tax credit",
+    "minimum wage",
+    "interest rates",
+    "data privacy",
+    "renewable energy",
+    "remote work",
+    "work from home",
+    "attendance policy",
+    "leave policy",
+    "refund policy",
+    "content moderation",
+    "company policy",
+    "school policy",
+    "hospital policy",
+)
 
 
 def validate_policy_text(text):
@@ -124,9 +216,9 @@ def validate_policy_text(text):
 
     # 2. Minimum word count
     words = text.split()
-    if len(words) < 8:
+    if len(words) < 5:
         return False, (
-            "Text is too short. Please enter at least 8 words "
+            "Text is too short. Please enter at least 5 words "
             "for meaningful policy analysis."
         )
 
@@ -152,13 +244,28 @@ def validate_policy_text(text):
     # 4. Check for policy-related vocabulary
     text_words_set = set(w.lower() for w in re.findall(r"\b[a-zA-Z]{2,}\b", text))
     policy_matches = text_words_set & POLICY_VOCABULARY
-    has_policy_content = len(policy_matches) >= 2
+    issuer_matches = text_words_set & ISSUER_TERMS
+    policy_noun_matches = text_words_set & POLICY_NOUN_TERMS
+    action_matches = text_words_set & POLICY_ACTION_TERMS
+    domain_matches = text_words_set & DOMAIN_POLICY_TERMS
+    phrase_matches = [
+        phrase for phrase in POLICY_PHRASES if phrase in text.lower()
+    ]
+
+    has_policy_content = (
+        len(policy_matches) >= 2
+        or bool(policy_matches and (domain_matches or action_matches))
+        or bool(policy_noun_matches and (domain_matches or action_matches or issuer_matches))
+        or bool(issuer_matches and (domain_matches or action_matches or policy_noun_matches))
+        or bool(domain_matches and action_matches)
+        or bool(phrase_matches)
+    )
 
     if not has_policy_content:
         return False, (
             "The text does not appear to be policy-related content. "
-            "Please enter text about public policy, legislation, regulations, "
-            "or government actions for analysis."
+            "Please enter a policy, rule, guideline, framework, program, "
+            "or organizational decision for analysis."
         )
 
     # 5. Check for excessive repetition (spam detection)
@@ -192,14 +299,16 @@ CATEGORY_KEYWORDS = {
         "curriculum", "classroom", "academic", "college", "scholarship",
         "literacy", "enrollment", "tuition", "examination", "pedagogy",
         "diploma", "degree", "campus", "preschool", "kindergarten",
-        "library", "textbook", "lecture", "training", "skill",
+        "library", "textbook", "lecture", "training", "skill", "admission",
+        "exam", "attendance", "homework",
     ],
     "Health": [
         "health", "hospital", "medical", "patient", "doctor", "healthcare",
         "disease", "treatment", "vaccine", "pharmaceutical", "mental",
         "wellness", "clinical", "nursing", "therapy", "diagnosis",
         "insurance", "medicare", "epidemic", "pandemic", "nutrition",
-        "surgery", "prescription", "drug", "mortality", "care",
+        "surgery", "prescription", "drug", "mortality", "care", "sick",
+        "leave", "workplace safety",
     ],
     "Economy": [
         "economy", "economic", "tax", "budget", "finance", "trade",
@@ -207,6 +316,8 @@ CATEGORY_KEYWORDS = {
         "investment", "fiscal", "monetary", "debt", "revenue",
         "subsidy", "tariff", "export", "import", "wage",
         "income", "poverty", "growth", "recession", "banking",
+        "company", "business", "employee", "employees", "salary",
+        "workplace", "remote work", "hybrid", "refund", "customer",
     ],
     "Technology": [
         "technology", "digital", "software", "cyber", "internet", "ai",
@@ -214,6 +325,7 @@ CATEGORY_KEYWORDS = {
         "automation", "algorithm", "computing", "cloud", "blockchain",
         "startup", "silicon", "app", "platform", "broadband",
         "5g", "robotics", "machine learning", "iot", "surveillance",
+        "content", "moderation", "social media", "online", "password",
     ],
 }
 
@@ -301,36 +413,133 @@ def extract_keywords(text, top_n=8):
 
 
 # ============================================================
-# Summarization (extractive, rule-based)
+# Summarization (explanatory, rule-based)
 # ============================================================
 
-def generate_summary(text, max_sentences=3):
+CATEGORY_PURPOSES = {
+    "Education": (
+        "improve learning quality, update curriculum expectations, and guide "
+        "schools, institutions, or education teams during implementation"
+    ),
+    "Health": (
+        "expand care access, define provider responsibilities, and improve how "
+        "health services are delivered or covered"
+    ),
+    "Economy": (
+        "support financial stability, guide workplace or market behavior, and "
+        "give organizations clear rules for economic decision-making"
+    ),
+    "Technology": (
+        "manage digital systems, data, innovation, and safeguards around "
+        "technology use"
+    ),
+}
+
+CHANGE_EXPLANATIONS = {
+    "New Policy": "introduces a new rule or framework",
+    "Repeal": "removes or rolls back an existing rule",
+    "Amendment": "changes an existing rule or framework",
+    "Update": "updates how an existing policy area should work",
+}
+
+GENERIC_SUMMARY_TERMS = {
+    "policy", "government", "public", "national", "state", "federal",
+    "regulation", "regulations", "framework", "new", "include", "includes",
+    "introduced", "announced", "amended", "requiring", "mandating",
+    "increase", "increased", "decrease", "decreased", "expand", "expanded",
+    "reduce", "reduced", "provide", "provided", "support",
+}
+
+
+def _important_topics(keywords):
+    """Return useful topic words without generic policy filler."""
+    topics = []
+    for keyword in keywords or []:
+        clean = keyword.strip().lower()
+        if clean and clean not in GENERIC_SUMMARY_TERMS and clean not in topics:
+            topics.append(clean)
+    return topics[:4]
+
+
+def _infer_policy_action(text, category):
+    """Infer a plain-language action so the summary explains, not copies."""
+    text_lower = text.lower()
+
+    if "remote work" in text_lower or "work from home" in text_lower or "hybrid" in text_lower:
+        return "define where employees can work, how attendance is managed, and how teams coordinate"
+    if "attendance" in text_lower and ("school" in text_lower or "student" in text_lower):
+        return "set attendance expectations for students and clarify how schools should enforce them"
+    if "attendance" in text_lower:
+        return "set attendance expectations and clarify how the organization should enforce them"
+    if "refund" in text_lower or "customer" in text_lower:
+        return "define customer rights, refund handling, and service accountability"
+    if "content" in text_lower or "moderation" in text_lower or "social media" in text_lower:
+        return "manage platform content rules, moderation standards, and user safety"
+    if (
+        "scholarship" in text_lower
+        or "financial aid" in text_lower
+        or ("student" in text_lower and ("low-income" in text_lower or "income" in text_lower))
+    ):
+        return (
+            "increase financial support for students, especially low-income "
+            "families, and make education more affordable"
+        )
+    if "inflation" in text_lower and ("interest rate" in text_lower or "monetary" in text_lower):
+        return "control inflation and guide interest-rate decisions during economic stress"
+    if "telemedicine" in text_lower or "virtual consultation" in text_lower:
+        return "make virtual healthcare consultations easier to access and cover"
+    if ("coding" in text_lower or "ai literacy" in text_lower) and "school" in text_lower:
+        return "bring coding and AI literacy into school-level learning"
+    if "privacy" in text_lower or "data" in text_lower:
+        return "set clearer rules for data use, privacy, and digital accountability"
+    if "tax" in text_lower or "budget" in text_lower or "funding" in text_lower:
+        return "direct money, taxes, or funding toward the stated public objective"
+    if "climate" in text_lower or "emission" in text_lower or "pollution" in text_lower:
+        return "reduce environmental harm and guide compliance for affected sectors"
+
+    category_actions = {
+        "Education": "set learning requirements, resources, or school responsibilities",
+        "Health": "define healthcare access, coverage, or provider obligations",
+        "Economy": "shape fiscal, monetary, trade, or market-related decisions",
+        "Technology": "define digital rules, technology use, or data safeguards",
+    }
+    return category_actions.get(
+        category,
+        "turn the policy goal into practical rules, responsibilities, and oversight",
+    )
+
+
+def generate_summary(text, category=None, change_type=None, keywords=None, max_sentences=3):
     """
-    Generate an extractive summary by selecting the most important sentences.
+    Generate an explanatory policy summary.
+
+    The goal is to explain what the policy is and what it does, instead of
+    returning the same source sentence for short inputs.
     """
-    # Split into sentences
-    sentences = re.split(r"(?<=[.!?])\s+", text.strip())
-    if len(sentences) <= max_sentences:
-        return text.strip()
+    detected_category = category or classify_category(text)[0]
+    detected_keywords = keywords if keywords is not None else extract_keywords(text, top_n=8)
+    topics = _important_topics(detected_keywords)
+    topic_text = ", ".join(topics) if topics else "the stated policy issue"
+    change_text = CHANGE_EXPLANATIONS.get(change_type, "sets or updates policy direction")
+    purpose = CATEGORY_PURPOSES.get(
+        detected_category,
+        "define responsibilities, guide implementation, and clarify public impact",
+    )
+    action = _infer_policy_action(text, detected_category)
 
-    # Score sentences by keyword density and position
-    keywords = set(extract_keywords(text, top_n=15))
-    scored = []
-    for i, sentence in enumerate(sentences):
-        words = re.findall(r"\b[a-zA-Z]{3,}\b", sentence.lower())
-        if not words:
-            continue
-        keyword_ratio = sum(1 for w in words if w in keywords) / len(words)
-        position_bonus = 1.0 / (1 + i * 0.3)  # Earlier sentences get bonus
-        length_penalty = 1.0 if 5 <= len(words) <= 30 else 0.7
-        score = (keyword_ratio + position_bonus) * length_penalty
-        scored.append((i, sentence, score))
+    summary_parts = [
+        (
+            f"This {detected_category.lower()} policy {change_text} around "
+            f"{topic_text}."
+        ),
+        f"Its main purpose is to {action}.",
+        (
+            f"In practice, it helps {purpose}, while giving decision-makers "
+            "points to review for rollout, compliance, and stakeholder impact."
+        ),
+    ]
 
-    scored.sort(key=lambda x: x[2], reverse=True)
-    top = sorted(scored[:max_sentences], key=lambda x: x[0])  # Restore order
-
-    summary = " ".join(s[1] for s in top)
-    return summary
+    return " ".join(summary_parts[:max_sentences])
 
 
 # ============================================================

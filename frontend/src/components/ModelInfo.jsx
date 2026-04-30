@@ -3,7 +3,7 @@ import { Brain, Cpu, Layers, CheckCircle } from "lucide-react";
 import { fetchModelInfo } from "../services/api";
 
 /**
- * Model Info Section — displays AI model metadata.
+ * Model Info Section - displays AI model metadata.
  */
 export default function ModelInfo() {
   const [info, setInfo] = useState(null);
@@ -29,7 +29,7 @@ export default function ModelInfo() {
           <Brain className="w-5 h-5 text-accent-purple" />
           <h2 className="section-title">Model Information</h2>
         </div>
-        <div className="loading-shimmer h-32 rounded-xl" />
+        <div className="loading-shimmer h-32 rounded-lg" />
       </section>
     );
   }
@@ -54,7 +54,7 @@ export default function ModelInfo() {
       </div>
 
       {/* Model name */}
-      <div className="flex items-center gap-3 mb-5 p-3 rounded-xl bg-gradient-to-r from-accent-blue/10 to-accent-purple/10 border border-accent-blue/20">
+      <div className="flex items-center gap-3 mb-5 p-3 rounded-lg bg-gradient-to-r from-accent-blue/10 to-accent-purple/10 border border-accent-blue/20">
         <Cpu className="w-5 h-5 text-accent-blue" />
         <div>
           <p className="text-xs text-gray-400">Active Model</p>

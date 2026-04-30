@@ -114,7 +114,13 @@ def predict():
         keywords = extract_keywords(text, top_n=8)
 
         # 5. Summary generation
-        summary = generate_summary(text, max_sentences=3)
+        summary = generate_summary(
+            text,
+            category=category,
+            change_type=change,
+            keywords=keywords,
+            max_sentences=3,
+        )
 
         # 6. Impact score computation
         impact_score = compute_impact_score(text, category, sentiment, change)

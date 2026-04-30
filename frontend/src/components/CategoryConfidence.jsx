@@ -1,5 +1,5 @@
 /**
- * Category Confidence — progress bar display.
+ * Category Confidence - progress bar display.
  */
 export default function CategoryConfidence({ category, confidence }) {
   const percentage = Math.round((confidence || 0) * 100);

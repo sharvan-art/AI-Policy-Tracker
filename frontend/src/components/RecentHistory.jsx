@@ -1,29 +1,26 @@
-import { History, Tag, Gauge, ChevronRight } from "lucide-react";
+import { ChevronRight, Gauge, History } from "lucide-react";
 
-/**
- * Recent History — lists previous analyses.
- */
-export default function RecentHistory({ history }) {
+export default function RecentHistory({ history, onSelect }) {
   if (!history || history.length === 0) {
     return (
-      <section className="glass-card p-6 animate-slide-up">
-        <div className="flex items-center gap-2 mb-4">
-          <History className="w-5 h-5 text-accent-cyan" />
+      <section className="surface-panel p-6 animate-slide-up">
+        <div className="mb-4 flex items-center gap-2">
+          <History className="h-5 w-5 text-accent-cyan" />
           <h2 className="section-title">Recent Analyses</h2>
         </div>
-        <div className="text-center py-8 text-gray-500">
-          <History className="w-10 h-10 mx-auto mb-3 opacity-30" />
-          <p className="text-sm">No analyses yet. Start by analyzing a policy above.</p>
+        <div className="flex min-h-40 flex-col items-center justify-center text-center text-gray-500">
+          <History className="mb-3 h-10 w-10 opacity-30" />
+          <p className="text-sm">No analyses yet.</p>
         </div>
       </section>
     );
   }
 
   const categoryColors = {
-    Education: "text-blue-400 bg-blue-500/10",
-    Health: "text-emerald-400 bg-emerald-500/10",
-    Economy: "text-amber-400 bg-amber-500/10",
-    Technology: "text-purple-400 bg-purple-500/10",
+    Education: "text-blue-400 bg-blue-500/10 border-blue-500/20",
+    Health: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+    Economy: "text-amber-400 bg-amber-500/10 border-amber-500/20",
+    Technology: "text-purple-400 bg-purple-500/10 border-purple-500/20",
   };
 
   const getImpactColor = (score) => {
@@ -34,47 +31,49 @@ export default function RecentHistory({ history }) {
   };
 
   return (
-    <section className="glass-card p-6 animate-slide-up">
-      <div className="flex items-center justify-between mb-4">
+    <section className="surface-panel p-6 animate-slide-up">
+      <div className="mb-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <History className="w-5 h-5 text-accent-cyan" />
+          <History className="h-5 w-5 text-accent-cyan" />
           <h2 className="section-title">Recent Analyses</h2>
         </div>
-        <span className="text-xs text-gray-500 bg-dark-600/60 px-2 py-1 rounded-lg">
+        <span className="rounded-md bg-dark-700/70 px-2 py-1 text-xs text-gray-500">
           {history.length} records
         </span>
       </div>
 
-      <div className="space-y-2 max-h-[400px] overflow-y-auto pr-1">
+      <div className="max-h-[28rem] space-y-2 overflow-y-auto pr-1">
         {history.map((item, index) => {
           const catColor = categoryColors[item.category] || categoryColors.Technology;
+          const changeType = item.change ?? item.change_type ?? "Update";
+
           return (
-            <div
+            <button
               key={item.id || index}
-              className="flex items-center gap-3 p-3 rounded-xl bg-dark-700/30 
-                         border border-dark-600/20 hover:border-dark-500/40
-                         hover:bg-dark-700/50 transition-all duration-200 group"
+              type="button"
+              onClick={() => onSelect?.(item)}
+              className="group grid w-full grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-lg border border-dark-600/30 bg-dark-800/45 p-3 text-left transition-all duration-200 hover:border-dark-500/60 hover:bg-dark-700/60"
             >
-              {/* Category badge */}
-              <span className={`badge text-xs flex-shrink-0 ${catColor}`}>
-                {item.category}
+              <span className={`badge text-xs ${catColor}`}>{item.category}</span>
+
+              <span className="min-w-0">
+                <span className="block truncate text-xs text-gray-300">
+                  {item.summary || item.text}
+                </span>
+                <span className="mt-1 block truncate text-[11px] text-gray-500">
+                  {changeType} / {item.risk_level}
+                </span>
               </span>
 
-              {/* Text preview */}
-              <p className="text-xs text-gray-400 flex-1 truncate">
-                {item.text}
-              </p>
-
-              {/* Impact score */}
-              <div className="flex items-center gap-1 flex-shrink-0">
-                <Gauge className="w-3.5 h-3.5 text-gray-500" />
+              <span className="flex items-center gap-1">
+                <Gauge className="h-3.5 w-3.5 text-gray-500" />
                 <span className={`text-sm font-bold ${getImpactColor(item.impact_score)}`}>
                   {item.impact_score}
                 </span>
-              </div>
+              </span>
 
-              <ChevronRight className="w-4 h-4 text-gray-600 group-hover:text-gray-400 transition-colors flex-shrink-0" />
-            </div>
+              <ChevronRight className="h-4 w-4 text-gray-600 transition-colors group-hover:text-gray-300" />
+            </button>
           );
         })}
       </div>

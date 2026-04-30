@@ -1,43 +1,48 @@
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from "recharts";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { TrendingUp } from "lucide-react";
 
-/**
- * Impact Chart — displays impact score trends from history.
- */
-export default function ImpactChart({ history }) {
-  if (!history || history.length < 2) {
-    return null; // Don't show chart with less than 2 data points
+function ImpactTooltip({ active, payload }) {
+  if (active && payload && payload.length) {
+    const data = payload[0].payload;
+    return (
+      <div className="rounded-lg border border-dark-500/50 bg-dark-800 px-3 py-2 shadow-xl">
+        <p className="text-xs text-gray-400">{data.category}</p>
+        <p className="text-sm font-bold text-white">
+          Impact: <span className="text-accent-cyan">{data.impact}</span>
+        </p>
+      </div>
+    );
   }
 
-  // Prepare chart data (reverse to show chronological order)
+  return null;
+}
+
+export default function ImpactChart({ history }) {
+  if (!history || history.length < 2) {
+    return null;
+  }
+
   const chartData = [...history]
     .reverse()
-    .slice(-20) // Last 20 entries
+    .slice(-20)
     .map((item, index) => ({
       name: `#${index + 1}`,
       impact: item.impact_score,
       category: item.category,
     }));
 
-  const CustomTooltip = ({ active, payload }) => {
-    if (active && payload && payload.length) {
-      const data = payload[0].payload;
-      return (
-        <div className="bg-dark-800 border border-dark-500/50 rounded-lg px-3 py-2 shadow-xl">
-          <p className="text-xs text-gray-400">{data.category}</p>
-          <p className="text-sm font-bold text-white">
-            Impact: <span className="text-accent-cyan">{data.impact}</span>
-          </p>
-        </div>
-      );
-    }
-    return null;
-  };
-
   return (
-    <section className="glass-card p-6 animate-slide-up" id="impact-chart">
-      <div className="flex items-center gap-2 mb-5">
-        <TrendingUp className="w-5 h-5 text-accent-green" />
+    <section className="surface-panel p-6 animate-slide-up" id="impact-chart">
+      <div className="mb-5 flex items-center gap-2">
+        <TrendingUp className="h-5 w-5 text-accent-green" />
         <h2 className="section-title">Impact Trends</h2>
       </div>
 
@@ -61,7 +66,7 @@ export default function ImpactChart({ history }) {
               stroke="#4b5563"
               tick={{ fill: "#6b7280", fontSize: 11 }}
             />
-            <Tooltip content={<CustomTooltip />} />
+            <Tooltip content={<ImpactTooltip />} />
             <Area
               type="monotone"
               dataKey="impact"
